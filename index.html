@@ -7,15 +7,15 @@
 <style>
 body{font-family:sans-serif;max-width:480px;margin:auto;padding:12px;background:#f4f4f4}
 input,select,button{font-size:18px;padding:10px;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#0a7;color:#fff;border:0;border-radius:8px}
+button{background:#7b2cbf;color:#fff;border:0;border-radius:8px}
 .box{background:#fff;border-radius:10px;padding:12px;margin:10px 0}
 .g{color:#0a7}.p{color:#c33}
 .bar{background:#ddd;border-radius:8px;height:16px}
-.bar div{background:#0a7;height:16px;border-radius:8px}
-body.dk{background:#111;color:#eee}
-.dk .box{background:#222}
-.dk input,.dk select{background:#333;color:#fff;border:1px solid #555}
-.dk .bar{background:#444}
+.bar div{background:#7b2cbf;height:16px;border-radius:8px}
+body.dk{background:#000;color:#fff}
+.dk .box{background:#050505;border:1px solid #222}
+.dk input,.dk select{background:#000;color:#fff;border:1px solid #444}
+.dk .bar{background:#222}
 .dk a{color:#6cf}
 </style></head><body>
 <h2>Molly Molly</h2>
@@ -46,7 +46,7 @@ function tipo(){$("c").style.display=$("t").value=="p"?"block":"none"}
 function add(){
  let m=+$("m").value; if(!m)return;
  let h=new Date().getHours(),t=$("t").value;
- day().items.push({t:t,d:$("d").value,m:m,c:t=="p"?$("c").value:"",z:h<12?"Mañana":h<18?"Tarde":"Noche"});
+ day().items.push({t:t,d:$("d").value,m:m,c:t=="p"?$("c").value:"",h:new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}),z:h<12?"Mañana":h<18?"Tarde":"Noche"});
  $("m").value="";$("d").value="";save();show();
 }
 function del(i){day().items.splice(i,1);save();show()}
@@ -71,7 +71,7 @@ function show(){
  h+="<br><br><b>Gastos por tipo</b>";
  for(let k in c)h+="<br>"+k+": "+N(c[k]);
  $("res").innerHTML=h;
- $("lis").innerHTML=x.items.map((e,i)=>"<div class="+e.t+">"+e.z+" - "+(e.c?e.c+" ":"")+e.d+": "+N(e.m)+
+ $("lis").innerHTML=x.items.map((e,i)=>"<div class="+e.t+">"+e.z+" "+(e.h||"")+" - "+(e.c?e.c+" ":"")+e.d+": "+N(e.m)+
   " <a href='#' onclick='del("+i+")'>borrar</a></div>").join("");
  resumen();
 }
