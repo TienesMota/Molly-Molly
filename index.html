@@ -12,6 +12,10 @@ button{background:#7b2cbf;color:#fff;border:0;border-radius:8px}
 .g{color:#0a7}.p{color:#c33}
 .bar{background:#ddd;border-radius:8px;height:16px}
 .bar div{background:#7b2cbf;height:16px;border-radius:8px}
+.graf{display:flex;gap:4px;margin:10px 0;text-align:center;font-size:12px}
+.col{flex:1;min-width:0}
+.alto{height:140px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.palo{width:70%;background:#7b2cbf;border-radius:6px 6px 0 0}
 body.dk{background:#000;color:#fff}
 .dk .box{background:#050505;border:1px solid #222}
 .dk input,.dk select{background:#000;color:#fff;border:1px solid #444}
@@ -31,6 +35,7 @@ Meta de ganancia del día: <input type="number" id="meta" placeholder="Meta"></d
 <button onclick="add()">Agregar</button></div>
 <div class="box" id="res"></div>
 <div class="box" id="lis"></div>
+<div class="box" id="graf"></div>
 <div class="box" id="sem"></div>
 <button onclick="bk()">Copia de seguridad</button>
 <div class="box">Restaurar copia de seguridad:<input type="file" accept=".json" onchange="rs(this)"></div>
@@ -73,7 +78,35 @@ function show(){
  $("res").innerHTML=h;
  $("lis").innerHTML=x.items.map((e,i)=>"<div class="+e.t+">"+e.z+" "+(e.h||"")+" - "+(e.c?e.c+" ":"")+e.d+": "+N(e.m)+
   " <a href='#' onclick='del("+i+")'>borrar</a></div>").join("");
+ grafica();
  resumen();
+}
+function grafica(){
+ let lunes=new Date($("f").value+"T12:00:00");
+ lunes.setDate(lunes.getDate()-(lunes.getDay()+6)%7);
+ let dias=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map((nom,i)=>{
+  let d=new Date(lunes);d.setDate(d.getDate()+i);
+  let k=d.toLocaleDateString("sv"),hay=!!(D[k]&&D[k].items.length);
+  return {nom:nom,num:d.getDate(),hay:hay,neto:hay?tot(k).neto:0};
+ });
+ let con=dias.filter(x=>x.hay);
+ let max=Math.max(1,...con.map(x=>Math.abs(x.neto)));
+ let mejor=con.reduce((a,b)=>!a||b.neto>a.neto?b:a,null);
+ let peor=con.reduce((a,b)=>!a||b.neto<a.neto?b:a,null);
+ if(mejor&&peor&&mejor.neto==peor.neto)peor=null;
+ let h="<b>Repaso de la semana (lo que te quedó)</b><div class='graf'>";
+ dias.forEach(x=>{
+  let alto=x.hay?Math.max(3,Math.abs(x.neto)/max*110):0;
+  let color=x.neto<0?"#c33":x===mejor?"#0a7":x===peor?"#e8890c":"#7b2cbf";
+  h+="<div class='col'><div class='alto'>"+(x.hay?N(x.neto):"-")+
+   "<div class='palo' style='height:"+alto+"px;background:"+color+"'></div></div>"+
+   x.nom+"<br>"+x.num+"</div>";
+ });
+ h+="</div>";
+ if(mejor)h+="Mejor día: <b class='g'>"+mejor.nom+" "+mejor.num+"</b> ("+N(mejor.neto)+")";
+ else h+="No hay registros esta semana.";
+ if(peor)h+="<br>Peor día: <b class='p'>"+peor.nom+" "+peor.num+"</b> ("+N(peor.neto)+")";
+ $("graf").innerHTML=h;
 }
 function resumen(){
  let hoy=new Date($("f").value+"T12:00:00"),w=[0,0],m=[0,0],best=null,mj="";
