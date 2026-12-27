@@ -1,30 +1,29 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Molly Molly">
 <title>Molly Molly</title>
 <style>
-body{font-family:sans-serif;max-width:480px;margin:auto;padding:12px;background:#f4f4f4}
+html{background:#000}
+body{font-family:sans-serif;max-width:480px;margin:auto;padding:12px;background:#000;color:#fff}
 input,select,button{font-size:18px;padding:10px;margin:4px 0;width:100%;box-sizing:border-box}
+input,select{background:#000;color:#fff;border:1px solid #2a2a2a;border-radius:8px}
 button{background:#8f00ff;color:#fff;border:0;border-radius:8px}
-.box{background:#fff;border-radius:10px;padding:12px;margin:10px 0}
-.g{color:#0a7}.p{color:#c33}
-.bar{background:#ddd;border-radius:8px;height:16px}
+.lema{background:#8f00ff;color:#fff;font-size:18px;padding:10px;margin:4px 0;border-radius:8px;text-align:center}
+.box{background:#000;border:1px solid #1a1a1a;border-radius:10px;padding:12px;margin:10px 0}
+.g{color:#2ecc9a}.p{color:#ff5c5c}
+.bar{background:#1a1a1a;border-radius:8px;height:16px}
 .bar div{background:#8f00ff;height:16px;border-radius:8px}
 .graf{display:flex;gap:4px;margin:10px 0;text-align:center;font-size:12px}
 .col{flex:1;min-width:0}
 .alto{height:140px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .palo{width:70%;background:#8f00ff;border-radius:6px 6px 0 0}
-body.dk{background:#000;color:#fff}
-.dk .box{background:#050505;border:1px solid #222}
-.dk input,.dk select{background:#000;color:#fff;border:1px solid #444}
-.dk .bar{background:#222}
-.dk a{color:#6cf}
+a{color:#6cf}
 </style></head><body>
 <h2>Molly Molly</h2>
-<h3 style="text-align:center;color:#8f00ff;font-size:24px;margin:8px 0">💪 ¡TODO DEPENDE DE MÍ! 🚀</h3>
-<button onclick="osc()">Modo oscuro / claro</button>
+<div class="lema">TODO DEPENDE DE MÍ</div>
 <div class="box">Fecha: <input type="date" id="f">
 Base del día: <input type="number" id="base" placeholder="Base">
 Meta de ganancia del día: <input type="number" id="meta" placeholder="Meta"></div>
@@ -69,16 +68,12 @@ function show(){
   else{let k=e.c||"Otros";p+=e.m;c[k]=(c[k]||0)+e.m}
  });
  let meta=+$("meta").value||0,pc=meta?Math.min(100,g/meta*100):0;
- let h="Mañana: "+N(z.Mañana)+"<br>Tarde: "+N(z.Tarde)+"<br>Noche: "+N(z.Noche)+
- "<br><b>Total ganado: "+N(g)+"</b><br>Gastos: "+N(p)+
- "<br><b>Debes quedar con: "+N(x.base+g-p)+"</b>"+
- "<br>Domicilios: "+n+(n?" (promedio "+N(g/n)+")":"");
+ let h=["Mañana: ",N(z.Mañana),"<br>Tarde: ",N(z.Tarde),"<br>Noche: ",N(z.Noche),"<br><b>Total ganado: ",N(g),"</b><br>Gastos: ",N(p),"<br><b>Debes quedar con: ",N(x.base+g-p),"</b><br>Domicilios: ",n,(n?" (promedio "+N(g/n)+")":"")].join("");
  if(meta)h+="<div class='bar'><div style='width:"+pc+"%'></div></div>"+(g>=meta?"Meta cumplida!":"Te faltan "+N(meta-g));
  h+="<br><br><b>Gastos por tipo</b>";
  for(let k in c)h+="<br>"+k+": "+N(c[k]);
  $("res").innerHTML=h;
- $("lis").innerHTML=x.items.map((e,i)=>"<div class="+e.t+">"+e.z+" "+(e.h||"")+" - "+(e.c?e.c+" ":"")+e.d+": "+N(e.m)+
-  " <a href='#' onclick='del("+i+")'>borrar</a></div>").join("");
+ $("lis").innerHTML=x.items.map((e,i)=>["<div class=",e.t,">",e.z," ",(e.h||"")," - ",(e.c?e.c+" ":""),e.d,": ",N(e.m)," <a href='#' onclick='del(",i,")'>borrar</a></div>"].join("")).join("");
  grafica();
  resumen();
 }
@@ -98,10 +93,8 @@ function grafica(){
  let h="<b>Repaso de la semana (lo que te quedó)</b><div class='graf'>";
  dias.forEach(x=>{
   let alto=x.hay?Math.max(3,Math.abs(x.neto)/max*110):0;
-  let color=x.neto<0?"#c33":x===mejor?"#0a7":x===peor?"#e8890c":"#8f00ff";
-  h+="<div class='col'><div class='alto'>"+(x.hay?N(x.neto):"-")+
-   "<div class='palo' style='height:"+alto+"px;background:"+color+"'></div></div>"+
-   x.nom+"<br>"+x.num+"</div>";
+  let color=x.neto<0?"#ff5c5c":x===mejor?"#2ecc9a":x===peor?"#e8890c":"#8f00ff";
+  h+=["<div class='col'><div class='alto'>",(x.hay?N(x.neto):"-"),"<div class='palo' style='height:",alto,"px;background:",color,"'></div></div>",x.nom,"<br>",x.num,"</div>"].join("");
  });
  h+="</div>";
  if(mejor)h+="Mejor día: <b class='g'>"+mejor.nom+" "+mejor.num+"</b> ("+N(mejor.neto)+")";
@@ -121,12 +114,17 @@ function resumen(){
   let dif=(hoy-d)/864e5;
   if(dif>=0&&dif<7){w[0]+=t.g;w[1]+=t.p}
  }
- $("sem").innerHTML="<b>Ultimos 7 dias</b><br>Ganado: "+N(w[0])+" | Gastado: "+N(w[1])+
-  " | Neto: "+N(w[0]-w[1])+
-  "<br><br><b>Este mes</b><br>Ganado: "+N(m[0])+" | Gastado: "+N(m[1])+
-  " | Neto: "+N(m[0]-m[1])+(mj?"<br>Mejor dia: "+mj+" ("+N(best)+")":"");
+ $("sem").innerHTML=["<b>Ultimos 7 dias</b><br>Ganado: ",N(w[0])," | Gastado: ",N(w[1])," | Neto: ",N(w[0]-w[1]),"<br><br><b>Este mes</b><br>Ganado: ",N(m[0])," | Gastado: ",N(m[1])," | Neto: ",N(m[0]-m[1]),(mj?"<br>Mejor dia: "+mj+" ("+N(best)+")":"")].join("");
 }
 $("base").oninput=()=>{day().base=+$("base").value;save();show()};
 $("meta").oninput=()=>{localStorage.meta=$("meta").value;show()};
 $("f").onchange=show;
-function osc(){document.body.classList.toggle("dk");localStorage.dk=document.body.classList.contains("dk")?"1":"0"}
+function bk(){let a=document.createElement("a");
+ a.href="data:text/json,"+encodeURIComponent(JSON.stringify(D));
+ a.download="cuentas.json";a.click()}
+function rs(i){let r=new FileReader();
+ r.onload=()=>{try{Object.assign(D,JSON.parse(r.result));save();show();alert("Copia restaurada")}
+ catch(e){alert("Archivo no valido")}};
+ r.readAsText(i.files[0])}
+show();
+</script></body></html>
