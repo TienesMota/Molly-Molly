@@ -130,13 +130,3 @@ $("base").oninput=()=>{day().base=+$("base").value;save();show()};
 $("meta").oninput=()=>{localStorage.meta=$("meta").value;show()};
 $("f").onchange=show;
 function osc(){document.body.classList.toggle("dk");localStorage.dk=document.body.classList.contains("dk")?"1":"0"}
-if(localStorage.dk!="0")document.body.classList.add("dk");
-function bk(){let a=document.createElement("a");
- a.href="data:text/json,"+encodeURIComponent(JSON.stringify(D));
- a.download="cuentas.json";a.click()}
-function rs(i){let r=new FileReader();
- r.onload=()=>{try{Object.assign(D,JSON.parse(r.result));save();show();alert("Copia restaurada")}
- catch(e){alert("Archivo no valido")}};
- r.readAsText(i.files[0])}
-show();
-</script></body></html>
