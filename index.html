@@ -7,15 +7,15 @@
 <style>
 body{font-family:sans-serif;max-width:480px;margin:auto;padding:12px;background:#f4f4f4}
 input,select,button{font-size:18px;padding:10px;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#7b2cbf;color:#fff;border:0;border-radius:8px}
+button{background:#8f00ff;color:#fff;border:0;border-radius:8px}
 .box{background:#fff;border-radius:10px;padding:12px;margin:10px 0}
 .g{color:#0a7}.p{color:#c33}
 .bar{background:#ddd;border-radius:8px;height:16px}
-.bar div{background:#7b2cbf;height:16px;border-radius:8px}
+.bar div{background:#8f00ff;height:16px;border-radius:8px}
 .graf{display:flex;gap:4px;margin:10px 0;text-align:center;font-size:12px}
 .col{flex:1;min-width:0}
 .alto{height:140px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.palo{width:70%;background:#7b2cbf;border-radius:6px 6px 0 0}
+.palo{width:70%;background:#8f00ff;border-radius:6px 6px 0 0}
 body.dk{background:#000;color:#fff}
 .dk .box{background:#050505;border:1px solid #222}
 .dk input,.dk select{background:#000;color:#fff;border:1px solid #444}
@@ -23,6 +23,7 @@ body.dk{background:#000;color:#fff}
 .dk a{color:#6cf}
 </style></head><body>
 <h2>Molly Molly</h2>
+<h3 style="text-align:center;color:#8f00ff;font-size:24px;margin:8px 0">💪 ¡TODO DEPENDE DE MÍ! 🚀</h3>
 <button onclick="osc()">Modo oscuro / claro</button>
 <div class="box">Fecha: <input type="date" id="f">
 Base del día: <input type="number" id="base" placeholder="Base">
@@ -97,7 +98,7 @@ function grafica(){
  let h="<b>Repaso de la semana (lo que te quedó)</b><div class='graf'>";
  dias.forEach(x=>{
   let alto=x.hay?Math.max(3,Math.abs(x.neto)/max*110):0;
-  let color=x.neto<0?"#c33":x===mejor?"#0a7":x===peor?"#e8890c":"#7b2cbf";
+  let color=x.neto<0?"#c33":x===mejor?"#0a7":x===peor?"#e8890c":"#8f00ff";
   h+="<div class='col'><div class='alto'>"+(x.hay?N(x.neto):"-")+
    "<div class='palo' style='height:"+alto+"px;background:"+color+"'></div></div>"+
    x.nom+"<br>"+x.num+"</div>";
