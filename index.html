@@ -26,7 +26,8 @@ a{color:#6cf}
 <div class="lema">TODO DEPENDE DE MÍ</div>
 <div class="box">Fecha: <input type="date" id="f">
 Base del día: <input type="number" id="base" placeholder="Base">
-Meta de ganancia del día: <input type="number" id="meta" placeholder="Meta"></div>
+Meta de ganancia del día: <input type="number" id="meta" placeholder="Meta">
+Meta de ganancia de la semana: <input type="number" id="metas" placeholder="Meta semanal"></div>
 <div class="box">
 <select id="t" onchange="tipo()"><option value="g">Ganancia (domicilio)</option><option value="p">Gasto</option></select>
 <select id="c" style="display:none"><option>Gasolina</option><option>Comida</option><option>Cigarrillos</option><option>Otros</option></select>
@@ -36,6 +37,8 @@ Meta de ganancia del día: <input type="number" id="meta" placeholder="Meta"></d
 <div class="box" id="res"></div>
 <div class="box" id="lis"></div>
 <div class="box" id="graf"></div>
+<div class="box" id="msem"></div>
+<div class="box" id="gas"></div>
 <div class="box" id="sem"></div>
 <button onclick="bk()">Copia de seguridad</button>
 <div class="box">Restaurar copia de seguridad:<input type="file" accept=".json" onchange="rs(this)"></div>
@@ -45,6 +48,7 @@ const $=i=>document.getElementById(i);
 const N=n=>Math.round(n).toLocaleString("es-CO");
 $("f").value=new Date().toLocaleDateString("sv");
 $("meta").value=localStorage.meta||"";
+$("metas").value=localStorage.metaSem||"";
 function day(){let k=$("f").value;return D[k]||(D[k]={base:0,items:[]})}
 function save(){localStorage.cuentas=JSON.stringify(D)}
 function tipo(){$("c").style.display=$("t").value=="p"?"block":"none"}
@@ -59,6 +63,13 @@ function tot(k){
  let g=0,p=0;
  D[k].items.forEach(e=>{if(e.t=="g")g+=e.m;else p+=e.m});
  return {g:g,p:p,neto:g-p}
+}
+function claves(){
+ let l=new Date($("f").value+"T12:00:00");
+ l.setDate(l.getDate()-(l.getDay()+6)%7);
+ let r=[];
+ for(let i=0;i<7;i++){let d=new Date(l);d.setDate(d.getDate()+i);r.push(d.toLocaleDateString("sv"))}
+ return r;
 }
 function show(){
  let x=day(),z={Mañana:0,Tarde:0,Noche:0},c={},g=0,p=0,n=0;
@@ -75,6 +86,7 @@ function show(){
  $("res").innerHTML=h;
  $("lis").innerHTML=x.items.map((e,i)=>["<div class=",e.t,">",e.z," ",(e.h||"")," - ",(e.c?e.c+" ":""),e.d,": ",N(e.m)," <a href='#' onclick='del(",i,")'>borrar</a></div>"].join("")).join("");
  grafica();
+ semanal();
  resumen();
 }
 function grafica(){
@@ -102,6 +114,28 @@ function grafica(){
  if(peor)h+="<br>Peor día: <b class='p'>"+peor.nom+" "+peor.num+"</b> ("+N(peor.neto)+")";
  $("graf").innerHTML=h;
 }
+function semanal(){
+ let g=0,p=0,c={Gasolina:0,Comida:0,Cigarrillos:0,Otros:0};
+ claves().forEach(k=>{
+  if(!D[k])return;
+  D[k].items.forEach(e=>{
+   if(e.t=="g")g+=e.m;
+   else{let n=e.c||"Otros";c[n]=(c[n]||0)+e.m;p+=e.m}
+  });
+ });
+ let ms=+$("metas").value||0,pc=ms?Math.min(100,g/ms*100):0;
+ let t="<b>Meta de la semana</b><br>Llevas ganado: "+N(g);
+ if(ms)t+="<div class='bar'><div style='width:"+pc+"%'></div></div>"+(g>=ms?"Meta de la semana cumplida!":"Te faltan "+N(ms-g));
+ else t+="<br>Escribe arriba tu meta semanal para ver la barra.";
+ $("msem").innerHTML=t;
+ let max=Math.max(1,...Object.values(c));
+ let h="<b>Gastos de la semana</b>";
+ for(let n in c){
+  h+=["<div style='margin-top:8px'>",n,": ",N(c[n]),"<div class='bar'><div style='width:",c[n]/max*100,"%;background:#ff5c5c'></div></div></div>"].join("");
+ }
+ h+="<br>Total gastado: <b>"+N(p)+"</b>";
+ $("gas").innerHTML=h;
+}
 function resumen(){
  let hoy=new Date($("f").value+"T12:00:00"),w=[0,0],m=[0,0],best=null,mj="";
  for(let k in D){
@@ -118,6 +152,7 @@ function resumen(){
 }
 $("base").oninput=()=>{day().base=+$("base").value;save();show()};
 $("meta").oninput=()=>{localStorage.meta=$("meta").value;show()};
+$("metas").oninput=()=>{localStorage.metaSem=$("metas").value;show()};
 $("f").onchange=show;
 function bk(){let a=document.createElement("a");
  a.href="data:text/json,"+encodeURIComponent(JSON.stringify(D));
